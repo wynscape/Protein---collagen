@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biomolecules: Collagen | H2 Biology 9477</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #fafafa; color: #333; overflow-x: hidden; }
+        canvas { border-radius: 12px; touch-action: none; }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.05); }
+        .status-stable { color: #10b981; font-weight: 600; }
+        .status-unstable { color: #ef4444; font-weight: 600; }
+        .btn-active { background: #333 !important; color: white !important; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <header class="max-w-4xl mx-auto mb-8">
+        <h2 class="text-sm tracking-widest uppercase opacity-50">Biomolecules — Proteins</h2>
+        <h1 class="text-4xl font-light">Structure of Collagen</h1>
+        <p class="mt-2 text-gray-500 max-w-lg">A fibrous protein providing high tensile strength. Explore how sequence mutations affect structural stability.</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <div class="lg:col-span-7">
+            <div id="canvas-container" class="relative w-full aspect-square glass rounded-2xl shadow-sm overflow-hidden">
+                <div id="labels" class="absolute top-4 left-4 pointer-events-none">
+                    <div id="stability-badge" class="px-3 py-1 rounded-full bg-white shadow-sm text-xs uppercase tracking-tighter border border-gray-100">
+                        Stability: <span id="stability-text" class="status-stable">Optimal</span>
+                    </div>
+                </div>
+                </div>
+            <p class="text-[10px] text-center mt-2 text-gray-400 uppercase tracking-widest">3D View: Triple Helix (Tropocollagen)</p>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <section class="glass p-6 rounded-2xl">
+                <h3 class="text-xs font-semibold uppercase mb-4 opacity-60">1. Modify Primary Sequence</h3>
+                <p class="text-xs mb-3 italic text-gray-400">Repeated (Gly - X - Y)n</p>
+                
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm">Position 1 (Glycine)</span>
+                        <div class="flex gap-2">
+                            <button onclick="updateAA(0, 'Gly')" id="btn-0-Gly" class="text-xs px-3 py-1 border rounded-full transition btn-active">GLY</button>
+                            <button onclick="updateAA(0, 'Trp')" id="btn-0-Trp" class="text-xs px-3 py-1 border rounded-full transition">TRP</button>
+                        </div>
+                    </div>
+                    <p id="desc-0" class="text-[11px] text-gray-500">Glycine's small H-atom R-group allows tight packing in the center of the helix.</p>
+
+                    <hr class="my-1 border-gray-100">
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm">Pos 2/3 (Pro/Hyp)</span>
+                        <div class="flex gap-2">
+                            <button onclick="updateAA(1, 'Pro')" id="btn-1-Pro" class="text-xs px-3 py-1 border rounded-full transition btn-active">Standard</button>
+                            <button onclick="updateAA(1, 'Ala')" id="btn-1-Ala" class="text-xs px-3 py-1 border rounded-full transition">Alanine</button>
+                        </div>
+                    </div>
+                    <p id="desc-1" class="text-[11px] text-gray-500">Proline and Hydroxyproline enable covalent cross-links between tropocollagen molecules.</p>
+                </div>
+            </section>
+
+            <section class="glass p-6 rounded-2xl">
+                <h3 class="text-xs font-semibold uppercase mb-2 opacity-60">Syllabus Insights (9477)</h3>
+                <ul id="syllabus-info" class="text-sm space-y-3 leading-relaxed">
+                    <li class="flex gap-2">
+                        <span class="text-indigo-500">•</span>
+                        <span>Each polypeptide chain forms a **left-handed helix** (not alpha-helix).</span>
+                    </li>
+                    <li class="flex gap-2 border-t pt-2 border-gray-100">
+                        <span class="text-indigo-500">•</span>
+                        <span>Three chains wrap into a **right-handed triple helix**.</span>
+                    </li>
+                </ul>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // State Management
+        let state = {
+            pos1: 'Gly',
+            pos2: 'Pro',
+            isStable: true
+        };
+
+        // UI Logic
+        function updateAA(index, type) {
+            if (index === 0) {
+                state.pos1 = type;
+                document.getElementById('btn-0-Gly').classList.toggle('btn-active', type === 'Gly');
+                document.getElementById('btn-0-Trp').classList.toggle('btn-active', type === 'Trp');
+            } else {
+                state.pos2 = type;
+                document.getElementById('btn-1-Pro').classList.toggle('btn-active', type === 'Pro');
+                document.getElementById('btn-1-Ala').classList.toggle('btn-active', type === 'Ala');
+            }
+            evaluateStability();
+            update3D();
+        }
+
+        function evaluateStability() {
+            const stabilityText = document.getElementById('stability-text');
+            const desc0 = document.getElementById('desc-0');
+            const desc1 = document.getElementById('desc-1');
+            
+            if (state.pos1 === 'Trp') {
+                state.isStable = false;
+                stabilityText.innerText = "UNSTABLE (Steric Hindrance)";
+                stabilityText.className = "status-unstable";
+                desc0.innerHTML = "<span class='text-red-500 font-bold'>FAIL:</span> Tryptophan R-group is too bulky. The triple helix cannot pack closely, preventing hydrogen bond formation.";
+            } else if (state.pos2 === 'Ala') {
+                state.isStable = false;
+                stabilityText.innerText = "WEAK (Reduced Cross-links)";
+                stabilityText.className = "status-unstable";
+                desc1.innerHTML = "<span class='text-red-500 font-bold'>FAIL:</span> Alanine cannot form the necessary lysine-derived covalent cross-links between tropocollagens.";
+            } else {
+                state.isStable = true;
+                stabilityText.innerText = "OPTIMAL";
+                stabilityText.className = "status-stable";
+                desc0.innerText = "Glycine's small H-atom R-group allows tight packing in the center of the helix.";
+                desc1.innerText = "Proline and Hydroxyproline enable covalent cross-links between tropocollagen molecules.";
+            }
+        }
+
+        // Three.js Scene Setup
+        let scene, camera, renderer, helixGroup;
+        const strands = [];
+
+        function init3D() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            
+            const container = document.getElementById('canvas-container');
+            const size = container.clientWidth;
+            renderer.setSize(size, size);
+            container.appendChild(renderer.domElement);
+
+            helixGroup = new THREE.Group();
+            createHelices();
+            scene.add(helixGroup);
+
+            const light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(5, 5, 5).normalize();
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0x404040, 2));
+
+            camera.position.z = 15;
+            animate();
+        }
+
+        function createHelices() {
+            // Clear existing
+            while(helixGroup.children.length > 0){ 
+                helixGroup.remove(helixGroup.children[0]); 
+            }
+
+            const colors = [0x6366f1, 0x8b5cf6, 0xec4899];
+            for (let i = 0; i < 3; i++) {
+                const points = [];
+                const radius = state.isStable ? 1.5 : 2.8; // Spread out if unstable
+                const offset = (i * Math.PI * 2) / 3;
+                
+                for (let t = 0; t < 20; t += 0.5) {
+                    points.push(new THREE.Vector3(
+                        Math.cos(t + offset) * radius,
+                        t - 10,
+                        Math.sin(t + offset) * radius
+                    ));
+                }
+
+                const curve = new THREE.CatmullRomCurve3(points);
+                const geometry = new THREE.TubeGeometry(curve, 64, state.isStable ? 0.4 : 0.2, 8, false);
+                const material = new THREE.MeshPhongMaterial({ 
+                    color: colors[i], 
+                    transparent: true, 
+                    opacity: state.isStable ? 0.9 : 0.4 
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+                helixGroup.add(mesh);
+            }
+        }
+
+        function update3D() {
+            createHelices();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            helixGroup.rotation.y += 0.01;
+            if(!state.isStable) {
+                helixGroup.rotation.x = Math.sin(Date.now() * 0.002) * 0.1;
+            } else {
+                helixGroup.rotation.x = 0;
+            }
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            const container = document.getElementById('canvas-container');
+            const size = container.clientWidth;
+            renderer.setSize(size, size);
+            camera.aspect = 1;
+            camera.updateProjectionMatrix();
+        });
+
+        init3D();
+    </script>
+</body>
+</html>
